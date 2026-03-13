@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanskrit 2nd Person Pronoun Drill — yuṣmad</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Inter:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #0f0e17; --surface: #1a1930; --card: #232244;
+    --accent: #38b6e8; --accent2: #6ec1ff; --correct: #4ade80;
+    --wrong: #f87171; --text: #ece7e1; --muted: #8b8a9a;
+    --deva: 'Noto Sans Devanagari', sans-serif;
+    --ui: 'Inter', system-ui, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: var(--ui); background: var(--bg); color: var(--text);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding: 1rem;
+  }
+  h1 { font-size:1.6rem; margin:0.8rem 0 0.2rem; color:var(--accent); text-align:center; }
+  h1 span { font-family:var(--deva); font-size:1.8rem; }
+  .subtitle { color:var(--muted); font-size:0.85rem; margin-bottom:1rem; text-align:center; }
+
+  .tabs { display:flex; gap:0.4rem; margin-bottom:1.2rem; flex-wrap:wrap; justify-content:center; }
+  .tabs button {
+    padding:0.5rem 1.1rem; border:2px solid var(--accent); background:transparent;
+    color:var(--accent); border-radius:999px; font-weight:600; cursor:pointer;
+    font-size:0.85rem; transition:all .2s; font-family:var(--ui);
+  }
+  .tabs button.active, .tabs button:hover {
+    background:var(--accent); color:var(--bg);
+  }
+
+  .game-area {
+    background:var(--card); border-radius:1rem; padding:1.5rem;
+    width:100%; max-width:580px; min-height:340px;
+    display:flex; flex-direction:column; align-items:center;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4); position:relative;
+  }
+  .prompt-label { color:var(--muted); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.3rem; }
+  .prompt-case { font-size:1.1rem; font-weight:700; color:var(--accent); margin-bottom:0.2rem; }
+  .prompt-number { font-size:0.95rem; color:var(--text); margin-bottom:1rem; }
+  .deva { font-family:var(--deva); font-size:2.4rem; font-weight:700; color:#fff; margin:0.5rem 0; line-height:1.4; }
+  .iast { font-size:1.3rem; color:var(--accent); font-style:italic; margin-bottom:0.8rem; }
+
+  .flip-hint { color:var(--muted); font-size:0.75rem; margin-top:auto; }
+  .flash-card {
+    cursor:pointer; width:100%; flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; user-select:none;
+  }
+  .flash-card .answer-side { display:none; }
+  .flash-card.flipped .question-side { display:none; }
+  .flash-card.flipped .answer-side { display:flex; flex-direction:column; align-items:center; }
+
+  .mc-options { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; width:100%; margin-top:0.8rem; }
+  .mc-options button {
+    padding:0.7rem 0.5rem; border:2px solid #444; background:var(--surface);
+    color:var(--text); border-radius:0.6rem; cursor:pointer; font-size:0.95rem;
+    transition:all .15s; text-align:center; line-height:1.4; font-family:var(--ui);
+  }
+  .mc-options button .opt-deva { font-family:var(--deva); font-size:1.15rem; display:block; }
+  .mc-options button:hover:not(:disabled) { border-color:var(--accent); }
+  .mc-options button.correct { border-color:var(--correct); background:#16382a; }
+  .mc-options button.wrong { border-color:var(--wrong); background:#3a1a1a; }
+
+  .type-input {
+    font-size:1.1rem; padding:0.6rem 1rem; border-radius:0.5rem;
+    border:2px solid #444; background:var(--surface); color:var(--text);
+    width:80%; text-align:center; outline:none; margin-top:0.5rem;
+    font-family:var(--ui);
+  }
+  .type-input:focus { border-color:var(--accent); }
+  .submit-btn {
+    margin-top:0.7rem; padding:0.5rem 2rem; border:none; border-radius:999px;
+    background:var(--accent); color:var(--bg); font-weight:700; cursor:pointer;
+    font-size:0.95rem; font-family:var(--ui);
+  }
+  .feedback { font-size:1rem; font-weight:600; margin-top:0.6rem; min-height:1.5rem; }
+  .feedback.ok { color:var(--correct); }
+  .feedback.nope { color:var(--wrong); }
+
+  .hud { display:flex; justify-content:space-between; width:100%; max-width:580px; margin-bottom:0.5rem; font-size:0.8rem; color:var(--muted); }
+  .progress-bar { width:100%; max-width:580px; height:6px; background:var(--surface); border-radius:3px; margin-bottom:0.7rem; overflow:hidden; }
+  .progress-bar .fill { height:100%; background:var(--accent); transition:width .3s; border-radius:3px; }
+
+  .next-btn {
+    padding:0.5rem 2rem; border:none; border-radius:999px;
+    background:var(--accent); color:var(--bg); font-weight:700; cursor:pointer;
+    font-size:0.9rem; margin-top:0.8rem; font-family:var(--ui);
+  }
+
+  .ref-toggle { margin-top:1rem; color:var(--accent); cursor:pointer; font-size:0.85rem; text-decoration:underline; }
+  table.ref { width:100%; max-width:650px; border-collapse:collapse; margin-top:0.5rem; font-size:0.82rem; }
+  table.ref th, table.ref td { border:1px solid #333; padding:0.4rem 0.5rem; text-align:center; }
+  table.ref th { background:var(--surface); color:var(--accent); }
+  table.ref .d { font-family:var(--deva); font-size:0.95rem; }
+  table.ref .enc { color:#6ec1ff; font-size:0.75rem; display:block; margin-top:2px; }
+
+  .hidden { display:none !important; }
+
+  .char-help { display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.4rem; justify-content:center; }
+  .char-help button {
+    padding:0.2rem 0.5rem; font-size:0.9rem; border:1px solid #555; background:var(--surface);
+    color:var(--text); border-radius:4px; cursor:pointer; font-family:var(--ui);
+  }
+  .char-help button:hover { border-color:var(--accent); }
+
+  .emoji { font-size:1.4rem; margin-bottom:0.2rem; }
+
+  /* ===== WRITE TABLE MODE ===== */
+  .write-wrap { width:100%; }
+  .write-grid {
+    display:grid;
+    grid-template-columns: minmax(0,130px) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    border:1px solid #444; border-radius:0.5rem; overflow:hidden; font-size:0.82rem;
+    width:100%;
+  }
+  .write-grid .wh {
+    background:var(--surface); padding:0.5rem; font-weight:600; font-size:0.75rem;
+    color:var(--accent); border-bottom:1px solid #444; text-align:center;
+  }
+  .write-grid .wc {
+    border-bottom:1px solid #333; border-left:1px solid #333;
+    padding:0;
+  }
+  .write-grid .wc.label {
+    padding:0.5rem; font-weight:600; font-size:0.72rem; color:var(--muted);
+    display:flex; align-items:center; border-left:none;
+  }
+  .write-grid .wc.label.enc-label { font-style:italic; font-size:0.68rem; color:#6ec1ff; }
+  .write-grid .wc.empty-enc { background:var(--surface); }
+  .write-grid input {
+    width:100%; border:none; background:transparent; font-size:0.85rem;
+    padding:0.5rem; color:var(--text); outline:none; font-family:var(--ui);
+    text-align:center;
+  }
+  .write-grid input:focus { background:rgba(56,182,232,0.1); }
+  .write-grid input.w-ok { background:rgba(74,222,128,0.15); color:var(--correct); }
+  .write-grid input.w-no { background:rgba(248,113,113,0.15); color:var(--wrong); }
+
+  .write-btns { display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap; justify-content:center; }
+  .write-btns button {
+    padding:0.45rem 1.2rem; border:2px solid var(--accent); background:transparent;
+    color:var(--accent); border-radius:999px; font-weight:600; cursor:pointer;
+    font-size:0.8rem; transition:all .15s; font-family:var(--ui);
+  }
+  .write-btns button:hover { background:var(--accent); color:var(--bg); }
+
+  .write-toggles { display:flex; gap:1rem; margin-bottom:0.8rem; flex-wrap:wrap; justify-content:center; }
+  .write-toggles label { font-size:0.8rem; color:var(--muted); display:flex; align-items:center; gap:0.4rem; cursor:pointer; }
+  .write-toggles input[type=checkbox] { accent-color:var(--accent); width:15px; height:15px; }
+
+  .write-char-help { display:flex; flex-wrap:wrap; gap:0.25rem; margin-bottom:0.8rem; justify-content:center; }
+  .write-char-help button {
+    padding:0.15rem 0.45rem; font-size:0.85rem; border:1px solid #555; background:var(--surface);
+    color:var(--text); border-radius:4px; cursor:pointer; font-family:var(--ui);
+  }
+  .write-char-help button:hover { border-color:var(--accent); }
+
+  @media (max-width:500px) {
+    .write-grid { font-size:0.72rem; grid-template-columns:minmax(0,90px) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
+    .write-grid input { font-size:0.75rem; padding:0.35rem; }
+    .game-area { padding:1rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1><span>युष्मद्</span> — yuṣmad Drill</h1>
+<p class="subtitle">Master the Sanskrit 2nd person pronoun across all vibhaktis</p>
+
+<div class="tabs" id="tabBar">
+  <button class="active" onclick="setMode('flash')">&#x1F4C7; Flashcards</button>
+  <button onclick="setMode('mc')">&#x1F3AF; Quiz</button>
+  <button onclick="setMode('type')">&#x2328;&#xFE0F; Type it</button>
+  <button onclick="setMode('write')">&#x1F4DD; Write table</button>
+</div>
+
+<div class="hud" id="hudRow">
+  <span id="hudLeft">—</span>
+  <span id="hudRight">—</span>
+</div>
+<div class="progress-bar" id="progBar"><div class="fill" id="progFill" style="width:0%"></div></div>
+
+<div class="game-area" id="gameArea"></div>
+
+<p class="ref-toggle" id="refToggle" onclick="toggleRef()">&#x25B6; Show full paradigm table</p>
+<table class="ref hidden" id="refTable"></table>
+
+<script>
+const CASES = [
+  'Nominative (prathamā)',
+  'Accusative (dvitīyā)',
+  'Instrumental (tṛtīyā)',
+  'Dative (caturthī)',
+  'Ablative (pañcamī)',
+  'Genitive (ṣaṣṭhī)',
+  'Locative (saptamī)'
+];
+const CASE_SHORT = ['Nom','Acc','Inst','Dat','Abl','Gen','Loc'];
+const NUMBERS = ['Singular','Dual','Plural'];
+
+// [IAST, Devanāgarī]  — s kept, no visarga conversion
+const FORMS = [
+  [['tvam','त्वम्'],    ['yuvām','युवाम्'],     ['yūyam','यूयम्']],
+  [['tvām','त्वाम्'],   ['yuvām','युवाम्'],     ['yuṣmān','युष्मान्']],
+  [['tvayā','त्वया'],   ['yuvābhyām','युवाभ्याम्'],['yuṣmābhis','युष्माभिस्']],
+  [['tubhyam','तुभ्यम्'],['yuvābhyām','युवाभ्याम्'],['yuṣmabhyam','युष्मभ्यम्']],
+  [['tvat','त्वत्'],    ['yuvābhyām','युवाभ्याम्'],['yuṣmat','युष्मत्']],
+  [['tava','तव'],       ['yuvayos','युवयोस्'],   ['yuṣmākam','युष्माकम्']],
+  [['tvayi','त्वयि'],   ['yuvayos','युवयोस्'],   ['yuṣmāsu','युष्मासु']]
+];
+
+// Enclitics: [cas][num] or null — s kept
+const ENCL = [
+  [null, null, null],
+  [['tvā','त्वा'], ['vām','वाम्'], ['vas','वस्']],
+  [null, null, null],
+  [['te','ते'],    ['vām','वाम्'], ['vas','वस्']],
+  [null, null, null],
+  [['te','ते'],    ['vām','वाम्'], ['vas','वस्']],
+  [null, null, null]
+];
+
+const IAST_CHARS = ['ā','ī','ū','ṛ','ṝ','ḷ','ṃ','ḥ','ṅ','ñ','ṭ','ḍ','ṇ','ś','ṣ'];
+
+let mode = 'flash';
+let deck = [];
+let idx = 0;
+let score = 0;
+let total = 0;
+let includeEncl = false;
+let writeShowEncl = false;
+let activeInput = null;
+
+function buildDeck(shuffle_deck=true) {
+  deck = [];
+  for (let c=0;c<7;c++) for (let n=0;n<3;n++) {
+    deck.push({cas:c, num:n, iast:FORMS[c][n][0], deva:FORMS[c][n][1], isEnc:false});
+    if (includeEncl && ENCL[c][n]) {
+      deck.push({cas:c, num:n, iast:ENCL[c][n][0], deva:ENCL[c][n][1], isEnc:true});
+    }
+  }
+  if (shuffle_deck) { for(let i=deck.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]; } }
+  idx=0; score=0; total=0; updateHUD();
+}
+
+function updateHUD() {
+  const hudL = document.getElementById('hudLeft');
+  const hudR = document.getElementById('hudRight');
+  const prog = document.getElementById('progFill');
+  const hudRow = document.getElementById('hudRow');
+  const progBar = document.getElementById('progBar');
+  if (mode==='write') {
+    hudRow.style.display='none'; progBar.style.display='none';
+    return;
+  }
+  hudRow.style.display='flex'; progBar.style.display='block';
+  hudL.textContent = `Card ${Math.min(idx+1,deck.length)} / ${deck.length}`;
+  hudR.textContent = mode==='flash' ? 'Tap card to flip' : `Score: ${score} / ${total}`;
+  prog.style.width = `${(idx/deck.length)*100}%`;
+}
+
+function setMode(m) {
+  mode = m;
+  const btns = document.querySelectorAll('.tabs button');
+  const labels = ['flash','mc','type','write'];
+  btns.forEach((b,i) => b.classList.toggle('active', labels[i]===m));
+  if (m !== 'write') buildDeck();
+  render();
+}
+
+function cur() { return deck[idx]; }
+
+function render() {
+  const area = document.getElementById('gameArea');
+  if (mode==='write') { area.innerHTML = renderWriteTable(); updateHUD(); wireWrite(); return; }
+  if (idx>=deck.length) { area.innerHTML = renderDone(); updateHUD(); return; }
+  const c = cur();
+  if (mode==='flash') area.innerHTML = renderFlash(c);
+  else if (mode==='mc') area.innerHTML = renderMC(c);
+  else area.innerHTML = renderType(c);
+  updateHUD();
+  if (mode==='type') { const inp=document.getElementById('typeIn'); if(inp) inp.focus(); }
+}
+
+function encTag(c) { return c.isEnc ? '<span style="color:#6ec1ff;font-size:0.8rem;display:block;">enclitic form</span>' : ''; }
+
+function renderFlash(c) {
+  return `<div class="flash-card" onclick="this.classList.toggle('flipped')">
+    <div class="question-side" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;">
+      <p class="prompt-label">What is the form for</p>
+      <p class="prompt-case">${CASES[c.cas]}</p>
+      <p class="prompt-number">${NUMBERS[c.num]}</p>
+      ${encTag(c)}
+      <p style="font-size:3rem;margin:1rem 0;">&#x1F914;</p>
+      <p class="flip-hint">tap to reveal</p>
+    </div>
+    <div class="answer-side">
+      <p class="prompt-case">${CASES[c.cas]} &middot; ${NUMBERS[c.num]}</p>
+      ${encTag(c)}
+      <p class="deva">${c.deva}</p>
+      <p class="iast">${c.iast}</p>
+      <p class="emoji">&#x2705;</p>
+      <button class="next-btn" onclick="event.stopPropagation();advance()">Next &#x2192;</button>
+    </div>
+  </div>`;
+}
+
+function renderMC(c) {
+  const opts = getDistractors(c);
+  return `<p class="prompt-label">Choose the correct form</p>
+    <p class="prompt-case">${CASES[c.cas]}</p>
+    <p class="prompt-number">${NUMBERS[c.num]}</p>
+    ${encTag(c)}
+    <div class="mc-options">${opts.map((o,i)=>`
+      <button onclick="checkMC(this,${o.iast===c.iast})" id="mc${i}">
+        <span class="opt-deva">${o.deva}</span>${o.iast}
+      </button>`).join('')}
+    </div>
+    <p class="feedback" id="fb"></p>
+    <button class="next-btn hidden" id="mcNext" onclick="advance()">Next &#x2192;</button>`;
+}
+
+function renderType(c) {
+  return `<p class="prompt-label">Type the IAST form for</p>
+    <p class="prompt-case">${CASES[c.cas]}</p>
+    <p class="prompt-number">${NUMBERS[c.num]}</p>
+    ${encTag(c)}
+    <p style="color:var(--muted);font-size:0.78rem;margin-top:0.5rem;">Devanāgarī hint: <span class="deva" style="font-size:1.4rem;">${c.deva}</span></p>
+    <input class="type-input" id="typeIn" autocomplete="off" autocapitalize="off" spellcheck="false"
+      onkeydown="if(event.key==='Enter')checkType()" placeholder="e.g. tvam" />
+    <div class="char-help">
+      ${IAST_CHARS.map(ch=>`<button onclick="insertChar('typeIn','${ch}')">${ch}</button>`).join('')}
+    </div>
+    <button class="submit-btn" onclick="checkType()">Check</button>
+    <p class="feedback" id="fb"></p>
+    <button class="next-btn hidden" id="typeNext" onclick="advance()">Next &#x2192;</button>`;
+}
+
+function renderDone() {
+  const pct = total ? Math.round(score/total*100) : 0;
+  const em = pct===100?'&#x1F3C6;':pct>=80?'&#x1F31F;':pct>=50?'&#x1F4AA;':'&#x1F4D6;';
+  return `<div style="text-align:center;padding:2rem 0;">
+    <p style="font-size:3rem;">${em}</p>
+    <p style="font-size:1.3rem;font-weight:700;margin:0.5rem 0;">Round complete!</p>
+    ${total?`<p style="font-size:1.1rem;">Score: ${score} / ${total} (${pct}%)</p>`:''}
+    <button class="next-btn" style="margin-top:1.5rem;" onclick="buildDeck();render();">&#x1F504; Play again</button>
+  </div>`;
+}
+
+// ===== WRITE TABLE MODE =====
+function renderWriteTable() {
+  let h = '<div class="write-wrap">';
+  h += '<p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.8rem;text-align:center;">Fill in every cell from memory, then check your work.</p>';
+  h += '<div class="write-toggles"><label><input type="checkbox" id="wEncToggle" '+(writeShowEncl?'checked':'')+' /> Include enclitic rows</label></div>';
+  h += '<div class="write-char-help">';
+  IAST_CHARS.forEach(ch => { h += `<button onclick="insertCharWrite('${ch}')">${ch}</button>`; });
+  h += '</div>';
+  h += '<div class="write-grid">';
+  h += '<div class="wh">Case</div><div class="wh">Singular</div><div class="wh">Dual</div><div class="wh">Plural</div>';
+  for (let c=0;c<7;c++) {
+    h += `<div class="wc label">${CASE_SHORT[c]}</div>`;
+    for (let n=0;n<3;n++) {
+      h += `<div class="wc"><input type="text" data-ans="${FORMS[c][n][0]}" /></div>`;
+    }
+    if (writeShowEncl) {
+      let hasAny = ENCL[c].some(e=>e!==null);
+      if (hasAny) {
+        h += '<div class="wc label enc-label">&#x21B3; encl.</div>';
+        for (let n=0;n<3;n++) {
+          if (ENCL[c][n]) {
+            h += `<div class="wc"><input type="text" data-ans="${ENCL[c][n][0]}" /></div>`;
+          } else {
+            h += '<div class="wc empty-enc"></div>';
+          }
+        }
+      }
+    }
+  }
+  h += '</div>';
+  h += '<div class="write-btns">';
+  h += '<button onclick="writeCheck()">Check all</button>';
+  h += '<button onclick="writeClear()">Clear</button>';
+  h += '<button onclick="writeReveal()">Reveal answers</button>';
+  h += '</div></div>';
+  return h;
+}
+
+function wireWrite() {
+  const tog = document.getElementById('wEncToggle');
+  if (tog) tog.onchange = function(){ writeShowEncl=this.checked; render(); };
+  document.querySelectorAll('.write-grid input').forEach(inp => {
+    inp.addEventListener('focus', function(){ activeInput=this; });
+  });
+}
+
+function insertCharWrite(ch) {
+  if (!activeInput || activeInput.disabled) return;
+  const s=activeInput.selectionStart, e=activeInput.selectionEnd;
+  activeInput.value = activeInput.value.slice(0,s)+ch+activeInput.value.slice(e);
+  activeInput.selectionStart = activeInput.selectionEnd = s+ch.length;
+  activeInput.focus();
+}
+
+function writeCheck() {
+  document.querySelectorAll('.write-grid input[data-ans]').forEach(inp => {
+    const v = inp.value.trim().toLowerCase();
+    const a = inp.dataset.ans.toLowerCase();
+    inp.className = v===a ? 'w-ok' : 'w-no';
+  });
+}
+function writeClear() {
+  document.querySelectorAll('.write-grid input[data-ans]').forEach(inp => { inp.value=''; inp.className=''; });
+}
+function writeReveal() {
+  document.querySelectorAll('.write-grid input[data-ans]').forEach(inp => { inp.value=inp.dataset.ans; inp.className='w-ok'; });
+}
+
+// ===== QUIZ LOGIC =====
+function getDistractors(c) {
+  let pool = deck.filter(d => d.iast!==c.iast);
+  for(let i=pool.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]; }
+  let opts = pool.slice(0,3);
+  opts.push(c);
+  for(let i=opts.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]; }
+  return opts;
+}
+
+function checkMC(btn, isCorrect) {
+  total++;
+  document.querySelectorAll('.mc-options button').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('fb');
+  if (isCorrect) {
+    score++; btn.classList.add('correct');
+    fb.className='feedback ok'; fb.textContent='Correct!';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.mc-options button').forEach(b=>{
+      if(b.textContent.includes(cur().iast)) b.classList.add('correct');
+    });
+    fb.className='feedback nope'; fb.textContent=`Nope \u2014 it\u2019s ${cur().deva} (${cur().iast})`;
+  }
+  document.getElementById('mcNext').classList.remove('hidden');
+  updateHUD();
+}
+
+function checkType() {
+  const inp = document.getElementById('typeIn');
+  if (!inp || inp.disabled) return;
+  const val = inp.value.trim().toLowerCase();
+  if (!val) return;
+  inp.disabled = true;
+  total++;
+  const fb = document.getElementById('fb');
+  if (val===cur().iast) {
+    score++; fb.className='feedback ok'; fb.textContent='Correct!';
+    inp.style.borderColor='var(--correct)';
+  } else {
+    fb.className='feedback nope'; fb.textContent=`Answer: ${cur().deva} \u2014 ${cur().iast}`;
+    inp.style.borderColor='var(--wrong)';
+  }
+  document.getElementById('typeNext').classList.remove('hidden');
+  updateHUD();
+}
+
+function insertChar(targetId, ch) {
+  const inp = document.getElementById(targetId);
+  if (!inp || inp.disabled) return;
+  const s=inp.selectionStart, e=inp.selectionEnd;
+  inp.value = inp.value.slice(0,s)+ch+inp.value.slice(e);
+  inp.selectionStart = inp.selectionEnd = s+ch.length;
+  inp.focus();
+}
+
+function advance() { idx++; render(); }
+
+// ===== ENCLITIC TOGGLE (for flash/mc/type) =====
+// Long-press the title to toggle enclitics in drill modes
+document.querySelector('h1').addEventListener('dblclick', function(){
+  includeEncl = !includeEncl;
+  this.style.textShadow = includeEncl ? '0 0 12px var(--accent)' : 'none';
+  if (mode!=='write') { buildDeck(); render(); }
+});
+
+// ===== REFERENCE TABLE =====
+function toggleRef() {
+  const t = document.getElementById('refTable');
+  const tog = document.getElementById('refToggle');
+  t.classList.toggle('hidden');
+  tog.innerHTML = t.classList.contains('hidden') ? '&#x25B6; Show full paradigm table' : '&#x25BC; Hide paradigm table';
+}
+
+function buildRefTable() {
+  let h = '<tr><th>Vibhakti</th><th>Singular</th><th>Dual</th><th>Plural</th></tr>';
+  for (let c=0;c<7;c++) {
+    h += `<tr><th>${CASES[c]}</th>`;
+    for (let n=0;n<3;n++) {
+      let enc = ENCL[c][n];
+      h += `<td><span class="d">${FORMS[c][n][1]}</span><br>${FORMS[c][n][0]}`;
+      if (enc) h += `<span class="enc">encl: ${enc[1]} (${enc[0]})</span>`;
+      h += '</td>';
+    }
+    h += '</tr>';
+  }
+  document.getElementById('refTable').innerHTML = h;
+}
+
+buildRefTable();
+buildDeck();
+render();
+</script>
+</body>
+</html>
